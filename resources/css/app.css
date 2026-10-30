@@ -1,0 +1,278 @@
+@import 'tailwindcss';
+
+@import 'tw-animate-css';
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+    --font-sans:
+        'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --font-serif: 'Newsreader', ui-serif, Georgia, serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    --radius-lg: var(--radius);
+    --radius-md: calc(var(--radius) - 4px);
+    --radius-sm: calc(var(--radius) - 8px);
+    --radius-card: 20px;
+    --radius-composer: 22px;
+    --radius-drawer: 28px;
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+
+    --color-primary: var(--primary);
+    --color-primary-hover: var(--primary-hover);
+    --color-primary-foreground: var(--primary-foreground);
+
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+
+    --color-soft: var(--soft);
+
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+
+    --color-late: var(--late);
+    --color-listening: var(--listening);
+
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+
+    /*
+     * Motion: one ease-out curve and short durations. New things fade up,
+     * a nudge glows once in amber, and nothing moves for reduced motion.
+     */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+    --animate-fade-up: fade-up var(--motion-ui) var(--ease-out) both;
+    --animate-fade-in: fade-in var(--motion-ui) var(--ease-out);
+    --animate-glow: glow var(--motion-glow) var(--ease-out);
+    --animate-text-glow: text-glow var(--motion-glow) var(--ease-out);
+    --animate-shimmer: shimmer 1.8s linear infinite;
+    --animate-pop-in: pop-in var(--motion-ui) var(--ease-out) both;
+    --animate-word-in: word-in var(--motion-travel) var(--ease-out) both;
+
+    @keyframes pop-in {
+        from {
+            opacity: 0;
+            scale: 0.92;
+            translate: 0 4px;
+        }
+    }
+
+    @keyframes word-in {
+        from {
+            opacity: 0;
+        }
+    }
+
+    @keyframes fade-up {
+        from {
+            opacity: 0;
+            translate: 0 6px;
+        }
+    }
+
+    @keyframes fade-in {
+        from {
+            opacity: 0;
+        }
+    }
+
+    @keyframes glow {
+        0%,
+        40% {
+            box-shadow:
+                0 0 0 1px var(--primary),
+                0 0 28px -6px var(--primary);
+        }
+    }
+
+    @keyframes shimmer {
+        from {
+            background-position: 100% 0;
+        }
+
+        to {
+            background-position: -100% 0;
+        }
+    }
+
+    @keyframes text-glow {
+        0%,
+        30% {
+            color: var(--primary-hover);
+        }
+    }
+
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+    /*
+     * Later's design system: "Evening Lamp". A dark room with one lamp on:
+     * a warm ground, cream text, and amber only for the primary action,
+     * the "now" markers and the mark's full stop. There is no light mode.
+     */
+    color-scheme: dark;
+
+    --background: #15120e;
+    --foreground: #efe8dc;
+    --soft: #cfc6b6;
+    --card: #221d17;
+    --card-foreground: #efe8dc;
+    --popover: #221d17;
+    --popover-foreground: #efe8dc;
+    --primary: #f5b451;
+    --primary-hover: #ffd28a;
+    --primary-foreground: #15120e;
+    --secondary: #221d17;
+    --secondary-foreground: #efe8dc;
+    --muted: #221d17;
+    --muted-foreground: #a89f90;
+    --accent: #2b251e;
+    --accent-foreground: #efe8dc;
+    --destructive: #e9826a;
+    --destructive-foreground: #15120e;
+    --border: #2b251e;
+    --input: #3a3229;
+    --ring: #f5b451;
+    --late: #e9826a;
+    --listening: #7fc98a;
+    --chart-1: #f5b451;
+    --chart-2: #7fc98a;
+    --chart-3: #e9826a;
+    --chart-4: #cfc6b6;
+    --chart-5: #a89f90;
+    --radius: 1rem;
+    --sidebar: #221d17;
+    --sidebar-foreground: #efe8dc;
+    --sidebar-primary: #f5b451;
+    --sidebar-primary-foreground: #15120e;
+    --sidebar-accent: #2b251e;
+    --sidebar-accent-foreground: #efe8dc;
+    --sidebar-border: #2b251e;
+    --sidebar-ring: #f5b451;
+
+    --lamp: radial-gradient(
+        ellipse 60% 40% at 50% 0%,
+        rgba(245, 180, 81, 0.1),
+        transparent 70%
+    );
+
+    --motion-fast: 150ms;
+    --motion-ui: 240ms;
+    --motion-travel: 320ms;
+    --motion-glow: 1400ms;
+}
+
+@layer base {
+    /*
+     * Tempest's highlighted code, in the colors of the code panels.
+     */
+    .hl .hl-keyword,
+    .hl .hl-tag {
+        color: var(--primary);
+    }
+
+    .hl .hl-type,
+    .hl .hl-attribute,
+    .hl .hl-generic {
+        color: #eeb08a;
+    }
+
+    .hl .hl-property,
+    .hl .hl-function-name {
+        color: #a9cbe8;
+    }
+
+    .hl .hl-value,
+    .hl .hl-string {
+        color: #bfd19a;
+    }
+
+    .hl .hl-variable {
+        color: var(--listening);
+    }
+
+    .hl .hl-number,
+    .hl .hl-literal {
+        color: #dcb4dd;
+    }
+
+    .hl .hl-comment {
+        color: var(--muted-foreground);
+        font-style: italic;
+    }
+
+    * {
+        @apply border-border;
+    }
+
+    /*
+     * The one lamp: a soft amber glow at the top of the page, the size of the viewport.
+     */
+    body {
+        @apply bg-background text-foreground;
+        background-image: var(--lamp);
+        background-size: 100% 100vh;
+        background-repeat: no-repeat;
+        scrollbar-color: var(--input) transparent;
+    }
+
+    ::selection {
+        background-color: color-mix(in oklab, var(--primary) 35%, transparent);
+        color: var(--foreground);
+    }
+
+    /*
+     * One amber focus ring for every hand-rolled control. Components that draw
+     * their own ring (shadcn primitives) opt out with outline-none.
+     */
+    :focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 1ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 1ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
