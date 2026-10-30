@@ -1,9 +1,6 @@
 <p align="center">
-    <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="public/brand/later-wordmark.svg">
-        <source media="(prefers-color-scheme: light)" srcset="public/brand/later-wordmark-ink.svg">
-        <img alt="Later" src="public/brand/later-wordmark-ink.svg" width="240">
-    </picture>
+    <img alt="Later Logo Light Mode" src="/public/brand/later-wordmark-ink.svg#gh-light-mode-only" width="240"/>
+    <img alt="Later Logo Dark Mode" src="/public/brand/later-wordmark.svg#gh-dark-mode-only" width="240"/>
 </p>
 
 ## Introduction
