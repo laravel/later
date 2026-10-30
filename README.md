@@ -9,7 +9,7 @@ Later is a demo of Laravel's Agent Stack. It is a to-do assistant: tell it what 
 
 You talk to the same agent on the web, in Slack, in Telegram and on GitHub. Each part of the app has a question mark that shows how it is built, with its code.
 
-**[Try Later](LATER_URL)**
+**[Try Later](https://later.laravel.cloud)**
 
 ## Built With
 
