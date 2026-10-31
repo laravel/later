@@ -138,6 +138,10 @@ type Layout = {
  * The card's width on this screen.
  */
 function cardWidthOnScreen(): number {
+    if (typeof window === 'undefined') {
+        return cardWidth;
+    }
+
     return Math.min(cardWidth, window.innerWidth - gutter * 2);
 }
 
