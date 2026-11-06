@@ -21,7 +21,6 @@ use Laravel\Converse\Models\Thread;
 use Laravel\Passport\Contracts\OAuthenticatable;
 use Laravel\Passport\HasApiTokens;
 use Laravel\Passport\RefreshToken;
-use Laravel\Passport\Token;
 
 /**
  * @property int $id
@@ -305,30 +304,6 @@ class User extends Authenticatable implements OAuthenticatable
         ));
 
         return $accounts;
-    }
-
-    /**
-     * Get the AI apps, such as Claude or ChatGPT, that may use Later's MCP server for the user: one per OAuth client with an access token that still works, or a refresh token that can get a new one.
-     *
-     * @return list<array{id: string, name: string, connected_at: string}>
-     */
-    public function aiApps(): array
-    {
-        return array_values($this->tokens()
-            ->with('client')
-            ->where('revoked', false)
-            ->where(fn ($query) => $query
-                ->where('expires_at', '>', now())
-                ->orWhereHas('refreshToken', fn ($query) => $query->where('revoked', false)->where('expires_at', '>', now())))
-            ->oldest()
-            ->get()
-            ->unique('client_id')
-            ->map(fn (Token $token) => [
-                'id' => $token->client_id,
-                'name' => $token->client->name,
-                'connected_at' => $token->created_at->setTimezone($this->timezone)->format('Y-m-d H:i'),
-            ])
-            ->all());
     }
 
     /**

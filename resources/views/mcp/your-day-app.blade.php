@@ -20,6 +20,30 @@
                 }
             }
 
+            /**
+             * Format a "Y-m-d H:i" time relative to "now", the same way as the web: "09:00" today, "Tomorrow 09:00", "Tue 09:00" within a week, or "10 Nov 09:00". A late day reads the same way: "Fri 09:00" within the last week, "23 Oct 09:00" before that.
+             */
+            function formatTime(value, now) {
+                const [day, time] = value.split(' ');
+                const date = new Date(`${day}T00:00:00Z`);
+                const days = Math.round((date - Date.parse(`${now.slice(0, 10)}T00:00:00Z`)) / 86_400_000);
+                const format = (options) => date.toLocaleDateString('en-GB', { ...options, timeZone: 'UTC' });
+
+                if (days === 0) {
+                    return time;
+                }
+
+                if (days === 1) {
+                    return `Tomorrow ${time}`;
+                }
+
+                if (Math.abs(days) < 7) {
+                    return `${format({ weekday: 'short' })} ${time}`;
+                }
+
+                return `${format({ day: 'numeric', month: 'short' })} ${time}`;
+            }
+
             Alpine.data('day', () => {
                 let app = null;
 
@@ -95,15 +119,19 @@
                     },
 
                     when(todo) {
-                        if (todo.late) {
-                            return `Late · ${todo.due_at.slice(11)}`;
-                        }
-
                         if (todo.due_at === null) {
                             return 'No time yet';
                         }
 
-                        return this.tone(todo) === 'next' ? `Next · ${todo.due_in}` : todo.due_at.slice(todo.column === 'today' ? 11 : 0);
+                        if (todo.late) {
+                            return `Late · ${formatTime(todo.due_at, this.day.now)}`;
+                        }
+
+                        if (this.tone(todo) === 'next') {
+                            return `Next · ${todo.due_in}`;
+                        }
+
+                        return todo.column === 'today' ? todo.due_at.slice(11) : formatTime(todo.due_at, this.day.now);
                     },
 
                     show(result, fallback) {

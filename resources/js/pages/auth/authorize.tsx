@@ -76,8 +76,7 @@ export default function Authorize({
 
                 {redirectHost && (
                     <p className="text-xs break-words text-muted-foreground">
-                        Then you go back to {redirectHost}. You can disconnect
-                        it at any time in Settings.
+                        Then you go back to {redirectHost}.
                     </p>
                 )}
 
