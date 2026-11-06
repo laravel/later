@@ -11,21 +11,18 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Ui\AppMeta;
 use Laravel\Mcp\Server\Ui\Csp;
-use Laravel\Mcp\Server\Ui\Enums\Library;
 
 #[Title('Your day')]
 #[Description('The person\'s day in Later, with buttons to finish or snooze each to-do.')]
-#[AppMetaAttribute(libraries: [Library::Alpine], prefersBorder: false)]
+#[AppMetaAttribute(prefersBorder: false)]
 class YourDayApp extends AppResource
 {
     /**
-     * Let the frame also load Later's own stylesheet and fonts, from the app's origin, which an attribute cannot name.
+     * Let the frame load Later's own stylesheet from the app's origin, which an attribute cannot name, the fonts from Bunny, and Alpine's CSP build from jsDelivr.
      */
     public function appMeta(): AppMeta
     {
-        $origin = rtrim(url('/'), '/');
-
-        return parent::appMeta()->csp(Csp::make()->resourceDomains([$origin])->baseUriDomains([$origin]));
+        return parent::appMeta()->csp(Csp::make()->resourceDomains([url('/'), 'https://fonts.bunny.net', 'https://cdn.jsdelivr.net']));
     }
 
     /**

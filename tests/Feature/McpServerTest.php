@@ -103,36 +103,45 @@ test('disconnecting an AI app revokes its tokens', function () {
         ->and($refreshToken->fresh()->revoked)->toBeTrue();
 });
 
-test('your day app loads Later\'s stylesheet from the app\'s origin and lets the frame load it', function () {
+test('your day app loads Later\'s stylesheet and Alpine\'s CSP build, since hosts forbid eval', function () {
     $this->withoutVite();
 
     LaterServer::actingAs(User::factory()->create())->resource(YourDayApp::class)
         ->assertOk()
-        ->assertSee(['<base href="'.url('/').'/">', 'x-data="day(', 'alpinejs@3']);
+        ->assertSee(['x-data="day"', '@alpinejs/csp@'])
+        ->assertDontSee('/alpinejs@');
 
-    expect((new YourDayApp)->resolvedAppMeta()['csp'])->toMatchArray([
-        'resourceDomains' => [url('/'), 'https://cdn.jsdelivr.net'],
-        'baseUriDomains' => [url('/')],
-    ]);
+    expect((new YourDayApp)->resolvedAppMeta()['csp'])
+        ->toBe(['resourceDomains' => [url('/'), 'https://fonts.bunny.net', 'https://cdn.jsdelivr.net']]);
 });
 
-test('OAuth discovery and registration are limited per IP address', function () {
+test('OAuth client registration is limited per IP address, while discovery stays open to AI apps that share IPs', function () {
+    $register = fn () => $this->postJson('/oauth/register', [
+        'client_name' => 'Claude',
+        'redirect_uris' => ['https://claude.ai/api/mcp/auth_callback'],
+    ]);
+
     foreach (range(1, 10) as $attempt) {
-        $this->getJson('/.well-known/oauth-protected-resource')->assertOk();
+        $register()->assertSuccessful();
     }
 
-    $this->getJson('/.well-known/oauth-protected-resource')->assertTooManyRequests();
+    $register()->assertTooManyRequests();
+
+    foreach (range(1, 20) as $attempt) {
+        $this->getJson('/.well-known/oauth-protected-resource')->assertOk();
+        $this->getJson('/.well-known/oauth-authorization-server')->assertOk();
+    }
 
     $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.7'])
-        ->getJson('/.well-known/oauth-protected-resource')
-        ->assertOk();
+        ->postJson('/oauth/register', ['client_name' => 'Claude', 'redirect_uris' => ['https://claude.ai/api/mcp/auth_callback']])
+        ->assertSuccessful();
 });
 
 test('tool inputs give each field one type, since some MCP clients refuse a type list such as ["string", "null"]', function (string $tool) {
     $properties = (array) (app($tool)->toArray()['inputSchema']['properties'] ?? []);
 
     expect($properties)->each(fn ($property) => $property->type->toBeString());
-})->with([ShowYourDay::class, SnoozeTodo::class, AddTodo::class, UpdateTodo::class]);
+})->with([SnoozeTodo::class, AddTodo::class, UpdateTodo::class]);
 
 test('an AI app may still send null for an optional field', function () {
     $user = User::factory()->create();

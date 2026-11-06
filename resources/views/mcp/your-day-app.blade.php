@@ -1,8 +1,8 @@
 <x-mcp::app :title="$title" class="px-4 pt-5 pb-4 text-sm antialiased">
     <x-slot:head>
-        <base href="{{ url('/') }}/">
-        @fonts
+        <link rel="stylesheet" href="https://fonts.bunny.net/css?family=inter:400,500,600|newsreader:400,400i">
         @vite('resources/css/app.css')
+        <style>[x-cloak] { display: none !important; }</style>
 
         <script>
         document.addEventListener('alpine:init', () => {
@@ -20,7 +20,7 @@
                 }
             }
 
-            Alpine.data('day', (snoozes) => {
+            Alpine.data('day', () => {
                 let app = null;
 
                 return {
@@ -28,9 +28,11 @@
                     error: null,
                     busyId: null,
                     canAsk: false,
-                    tomorrow: snoozes.find((snooze) => snooze.value === 'tomorrow'),
+                    tomorrow: null,
 
                     init() {
+                        this.tomorrow = JSON.parse(this.$el.dataset.snoozes).find((snooze) => snooze.value === 'tomorrow') ?? null;
+
                         createMcpApp(async (connected) => {
                             app = connected;
 
@@ -66,6 +68,30 @@
                         }
 
                         return todo.id === this.day?.today.find((today) => ! today.late)?.id ? 'next' : null;
+                    },
+
+                    isBusy(todo) {
+                        return this.busyId === todo.id;
+                    },
+
+                    rowClass(todo) {
+                        return this.isBusy(todo) ? 'opacity-60' : '';
+                    },
+
+                    ringClass(todo) {
+                        return { next: 'border-primary', late: 'border-late' }[this.tone(todo)] ?? 'border-input';
+                    },
+
+                    whenClass(todo) {
+                        return { next: 'text-primary', late: 'text-late' }[this.tone(todo)] ?? 'text-muted-foreground';
+                    },
+
+                    doneLabel(todo) {
+                        return `Mark "${todo.title}" done`;
+                    },
+
+                    askLabel(todo) {
+                        return `Ask about "${todo.title}"`;
                     },
 
                     when(todo) {
@@ -132,9 +158,12 @@
             });
         });
         </script>
+        <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/csp@3.17.5/dist/cdn.min.js"></script>
     </x-slot:head>
 
-    <main x-data="day(@js($snoozes))">
+    @php($chip = "relative h-7.5 cursor-pointer rounded-full border border-input px-2.5 text-xs/none font-medium whitespace-nowrap text-soft transition-colors duration-150 ease-out before:absolute before:inset-x-0 before:-inset-y-[7px] before:content-[''] hover:bg-accent hover:text-foreground disabled:cursor-default")
+
+    <main x-data="day" data-snoozes='@json($snoozes)'>
         <h1 class="font-serif text-[26px]/[1.2] text-balance" x-text="greeting">Your day</h1>
         <p class="mt-1 text-xs text-muted-foreground tabular-nums" x-text="now"></p>
 
@@ -152,15 +181,15 @@
                     <template x-for="todo in section.todos" :key="todo.id">
                         <li
                             class="flex items-center gap-3 px-3.5 py-3 transition-opacity duration-150 ease-out max-[420px]:flex-wrap"
-                            :class="busyId === todo.id && 'opacity-60'"
-                            :aria-busy="busyId === todo.id"
+                            :class="rowClass(todo)"
+                            :aria-busy="isBusy(todo)"
                         >
                             <button
                                 type="button"
                                 class="relative size-5 shrink-0 cursor-pointer rounded-full border-[1.5px] transition-colors duration-150 ease-out before:absolute before:-inset-3 before:content-[''] hover:border-listening hover:bg-listening/10 disabled:cursor-default"
-                                :class="{ 'border-primary': tone(todo) === 'next', 'border-late': tone(todo) === 'late', 'border-input': ! tone(todo) }"
-                                :aria-label="`Mark &quot;${todo.title}&quot; done`"
-                                :disabled="busyId === todo.id"
+                                :class="ringClass(todo)"
+                                :aria-label="doneLabel(todo)"
+                                :disabled="isBusy(todo)"
                                 @click="finish(todo)"
                             ></button>
 
@@ -168,17 +197,17 @@
                                 <div class="wrap-anywhere" x-text="todo.title"></div>
                                 <div
                                     class="text-xs tabular-nums"
-                                    :class="{ 'text-primary': tone(todo) === 'next', 'text-late': tone(todo) === 'late', 'text-muted-foreground': ! tone(todo) }"
+                                    :class="whenClass(todo)"
                                     x-text="when(todo)"
                                 ></div>
                             </div>
 
                             <div class="flex shrink-0 gap-1 max-[420px]:w-full max-[420px]:pl-8">
-                                <template x-if="todo.column === 'today' && tomorrow">
+                                <template x-if="todo.column === 'today' && tomorrow !== null">
                                     <button
                                         type="button"
-                                        class="relative h-7.5 cursor-pointer rounded-full border border-input px-2.5 text-xs/none font-medium whitespace-nowrap text-soft transition-colors duration-150 ease-out before:absolute before:inset-x-0 before:-inset-y-[7px] before:content-[''] hover:bg-accent hover:text-foreground disabled:cursor-default"
-                                        :disabled="busyId === todo.id"
+                                        class="{{ $chip }}"
+                                        :disabled="isBusy(todo)"
                                         x-text="tomorrow.label"
                                         @click="snooze(todo)"
                                     ></button>
@@ -187,9 +216,9 @@
                                 <template x-if="canAsk">
                                     <button
                                         type="button"
-                                        class="relative h-7.5 cursor-pointer rounded-full border border-input px-2.5 text-xs/none font-medium whitespace-nowrap text-soft transition-colors duration-150 ease-out before:absolute before:inset-x-0 before:-inset-y-[7px] before:content-[''] hover:bg-accent hover:text-foreground disabled:cursor-default"
-                                        :disabled="busyId === todo.id"
-                                        :aria-label="`Ask about &quot;${todo.title}&quot;`"
+                                        class="{{ $chip }}"
+                                        :disabled="isBusy(todo)"
+                                        :aria-label="askLabel(todo)"
                                         @click="ask(todo)"
                                     >Ask</button>
                                 </template>

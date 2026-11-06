@@ -40,11 +40,13 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Limit OAuth discovery and client registration per IP address, since anyone may call them and each registration adds an OAuth client.
+     * Limit OAuth discovery and client registration per IP address, since anyone may call them. Registration adds an OAuth client, so it gets the tight limit; discovery is only metadata, and AI apps such as Claude fetch it from a few shared IPs for all their users.
      */
     protected function configureRateLimiting(): void
     {
-        RateLimiter::for('mcp-oauth', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+        RateLimiter::for('mcp-oauth', fn (Request $request) => $request->routeIs('mcp.oauth.register')
+            ? Limit::perMinute(10)->by('register:'.$request->ip())
+            : Limit::perMinute(120)->by('discovery:'.$request->ip()));
     }
 
     /**
