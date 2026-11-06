@@ -34,8 +34,8 @@ return [
 
     'custom_schemes' => [
         // 'claude',
-        // 'cursor',
-        // 'vscode',
+        'cursor',
+        'vscode',
     ],
 
     /*

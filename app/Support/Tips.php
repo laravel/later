@@ -53,7 +53,7 @@ class Tips
             'app' => [
                 'package' => 'Starter kit',
                 'title' => 'What Later is built on',
-                'body' => 'Later is a Laravel app, started from Laravel\'s React starter kit. Behind the scenes, three packages do the AI work: the Laravel AI SDK for the agent, Converse to bring it here and to Slack, Telegram and GitHub, and Laravel MCP for GitHub\'s tools.',
+                'body' => 'Later is a Laravel app, started from Laravel\'s React starter kit. Behind the scenes, three packages do the AI work: the Laravel AI SDK for the agent, Converse to bring it here and to Slack, Telegram and GitHub, and Laravel MCP for GitHub\'s tools and for Later\'s own MCP server.',
                 'docs' => 'https://laravel.com/docs/starter-kits',
                 'file' => 'composer.json',
                 'language' => 'json',
@@ -64,7 +64,8 @@ class Tips
                         "inertiajs/inertia-laravel": "^3.0",
                         "laravel/ai": "^1.0",
                         "laravel/converse": "^0.1",
-                        "laravel/mcp": "^1.0"
+                        "laravel/mcp": "^1.0",
+                        "laravel/passport": "^13.0"
                     }
                 }
                 JSON,
@@ -646,6 +647,40 @@ class Tips
                                 // ...
                                 ...Mcp::client('github')->tools()->all(),
                             ];
+                        }
+                        PHP,
+                    ],
+                ],
+            ],
+            'mcp_server' => [
+                'package' => 'MCP',
+                'title' => 'Later in Claude, ChatGPT and Cursor',
+                'body' => 'AI apps such as Claude can use Later too. Behind the scenes, Later has its own MCP server, made with Laravel MCP. Its tools run the agent\'s tools, so your to-dos change the same way everywhere. The app signs in with OAuth first, and shows your day in the chat.',
+                'docs' => 'https://laravel.com/docs/mcp',
+                'snippets' => [
+                    [
+                        'file' => 'routes/ai.php',
+                        'language' => 'php',
+                        'code' => <<<'PHP'
+                        Mcp::oauthRoutes();
+
+                        Mcp::web('/mcp', LaterServer::class)
+                            ->middleware('auth:api');
+                        PHP,
+                    ],
+                    [
+                        'file' => 'app/Mcp/Tools/ShowYourDay.php',
+                        'language' => 'php',
+                        'code' => <<<'PHP'
+                        #[RendersApp(resource: YourDayApp::class)]
+                        class ShowYourDay extends Tool
+                        {
+                            public function handle(Request $request): ResponseFactory
+                            {
+                                return Response::structured(
+                                    static::dayOf($request->user()),
+                                );
+                            }
                         }
                         PHP,
                     ],

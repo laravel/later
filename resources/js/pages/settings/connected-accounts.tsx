@@ -1,10 +1,11 @@
 import { Form, Head, usePage } from '@inertiajs/react';
-import { ArrowUpRight, Github, Send, Slack } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Github, Send, Slack } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { ChannelGuide, channelTips } from '@/components/later/channels';
 import { Tip } from '@/components/later/tips';
 import { SettingsSection } from '@/components/settings-section';
 import { Button } from '@/components/ui/button';
+import { useClipboard } from '@/hooks/use-clipboard';
 import { cn } from '@/lib/utils';
 import { destroy } from '@/routes/connected-accounts';
 
@@ -177,14 +178,55 @@ function GitHubInstallations({
     );
 }
 
+/**
+ * Later's MCP server: the URL to add to an AI app.
+ */
+function AiApps({ mcpUrl }: { mcpUrl: string }) {
+    const [copied, copy] = useClipboard();
+
+    return (
+        <SettingsSection
+            title="AI apps"
+            description="Use Later from Claude, ChatGPT, Cursor or any app that supports MCP. Add this URL as a connector. The app asks you to sign in to Later and allow it first."
+        >
+            <div className="flex flex-col gap-3 px-5 py-5 sm:px-6">
+                <span className="flex items-center gap-2 text-[15px] font-medium">
+                    Later's MCP server
+                    <Tip id="mcp_server" />
+                </span>
+                <div className="flex items-center gap-2">
+                    <code className="min-w-0 flex-1 truncate rounded-xl border border-input bg-background px-3 py-2.5 font-mono text-[13px] text-soft">
+                        {mcpUrl}
+                    </code>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        className="shrink-0"
+                        onClick={() => void copy(mcpUrl)}
+                    >
+                        {copied === mcpUrl ? (
+                            <Check aria-hidden />
+                        ) : (
+                            <Copy aria-hidden />
+                        )}
+                        {copied === mcpUrl ? 'Copied' : 'Copy'}
+                    </Button>
+                </div>
+            </div>
+        </SettingsSection>
+    );
+}
+
 export default function ConnectedAccounts({
     accounts,
     githubInstallations,
     hasMorningLetter,
+    mcpUrl,
 }: {
     accounts: ConnectedAccount[];
     githubInstallations: GitHubInstallation[];
     hasMorningLetter: boolean;
+    mcpUrl: string;
 }) {
     const { channels } = usePage().props;
     const github = channels.find((channel) => channel.platform === 'github');
@@ -283,6 +325,8 @@ export default function ConnectedAccounts({
                         ))}
                 </ul>
             </SettingsSection>
+
+            <AiApps mcpUrl={mcpUrl} />
         </>
     );
 }

@@ -30,5 +30,4 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('settings/connected-accounts', [ConnectedAccountController::class, 'index'])->name('connected-accounts.index');
     Route::delete('settings/connected-accounts/{connectedAccount}', [ConnectedAccountController::class, 'destroy'])->can('delete', 'connectedAccount')->name('connected-accounts.destroy');
-
 });

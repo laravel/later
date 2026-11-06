@@ -18,6 +18,9 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Converse\Models\Thread;
+use Laravel\Passport\Contracts\OAuthenticatable;
+use Laravel\Passport\HasApiTokens;
+use Laravel\Passport\RefreshToken;
 
 /**
  * @property int $id
@@ -38,10 +41,10 @@ use Laravel\Converse\Models\Thread;
  */
 #[Fillable(['name', 'github_id', 'avatar', 'timezone', 'deliver_to', 'digest_at', 'digest_sent_on', 'tips_hidden_at', 'tips_tour_step', 'welcomed_at', 'channels_introduced_at'])]
 #[Hidden(['github_id', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements OAuthenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable;
 
     /**
      * The most to-dos a user may keep open at once.
@@ -304,6 +307,18 @@ class User extends Authenticatable
     }
 
     /**
+     * Stop AI apps from using Later for the user: the one OAuth client given, or every one. Their access and refresh tokens are revoked.
+     */
+    public function disconnectAiApps(?string $clientId = null): void
+    {
+        $tokens = $this->tokens()->when($clientId, fn ($query, string $clientId) => $query->where('client_id', $clientId));
+
+        RefreshToken::query()->whereIn('access_token_id', $tokens->clone()->select('id'))->update(['revoked' => true]);
+
+        $tokens->update(['revoked' => true]);
+    }
+
+    /**
      * Determine if the user can delete their account and sign in again as a new account, in one click.
      */
     public function canStartOver(): bool
@@ -312,13 +327,15 @@ class User extends Authenticatable
     }
 
     /**
-     * Delete the account, with its to-dos, attachments and conversations.
+     * Delete the account, with its to-dos, attachments, conversations and the access of the AI apps it connected.
      */
     public function deleteAccount(): void
     {
         Storage::disk(Todo::attachmentDisk())->deleteDirectory("todos/{$this->id}");
 
         $this->forgetConversations();
+
+        $this->disconnectAiApps();
 
         $this->delete();
     }
