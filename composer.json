@@ -17,6 +17,7 @@
         "laravel/converse": "dev-1.x",
         "laravel/framework": "^13.39",
         "laravel/mcp": "^1.1.2",
+        "laravel/passport": "^13.10",
         "laravel/socialite": "^5.31",
         "laravel/tinker": "^3.0.2",
         "laravel/wayfinder": "^0.1.23",

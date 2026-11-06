@@ -45,6 +45,8 @@ class ConnectedAccountController extends Controller
                     'url' => $installation->html_url,
                 ]),
             'hasMorningLetter' => filled(config('services.later.morning_letter')),
+            'mcpUrl' => route('mcp.later'),
+            'aiApps' => $request->user()->aiApps(),
         ]);
     }
 

@@ -1,11 +1,13 @@
 import { Form, Head, usePage } from '@inertiajs/react';
-import { ArrowUpRight, Github, Send, Slack } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Github, Send, Slack } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { ChannelGuide, channelTips } from '@/components/later/channels';
 import { Tip } from '@/components/later/tips';
 import { SettingsSection } from '@/components/settings-section';
 import { Button } from '@/components/ui/button';
+import { useClipboard } from '@/hooks/use-clipboard';
 import { cn } from '@/lib/utils';
+import { destroy as destroyAiApp } from '@/routes/ai-apps';
 import { destroy } from '@/routes/connected-accounts';
 
 type ConnectedAccount = {
@@ -177,14 +179,105 @@ function GitHubInstallations({
     );
 }
 
+type AiApp = {
+    id: string;
+    name: string;
+    connected_at: string;
+};
+
+/**
+ * Later's MCP server: the URL to add to an AI app, then each AI app that signed in with it.
+ */
+function AiApps({ mcpUrl, apps }: { mcpUrl: string; apps: AiApp[] }) {
+    const [copied, copy] = useClipboard();
+
+    return (
+        <SettingsSection
+            title="AI apps"
+            description="Use Later from Claude, ChatGPT, Cursor or any app that supports MCP. Add this URL as a connector. The app asks you to sign in to Later and allow it first."
+        >
+            <div className="flex flex-col gap-3 px-5 py-5 sm:px-6">
+                <span className="flex items-center gap-2 text-[15px] font-medium">
+                    Later's MCP server
+                    <Tip id="mcp_server" />
+                </span>
+                <div className="flex items-center gap-2">
+                    <code className="min-w-0 flex-1 truncate rounded-xl border border-input bg-background px-3 py-2.5 font-mono text-[13px] text-soft">
+                        {mcpUrl}
+                    </code>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        className="shrink-0"
+                        onClick={() => void copy(mcpUrl)}
+                    >
+                        {copied === mcpUrl ? (
+                            <Check aria-hidden />
+                        ) : (
+                            <Copy aria-hidden />
+                        )}
+                        {copied === mcpUrl ? 'Copied' : 'Copy'}
+                    </Button>
+                </div>
+            </div>
+
+            {apps.length === 0 ? (
+                <p className="px-5 py-5 font-serif text-[17px] text-muted-foreground italic sm:px-6">
+                    No AI app is connected yet.
+                </p>
+            ) : (
+                <ul className="divide-y divide-border">
+                    {apps.map((app) => (
+                        <li
+                            key={app.id}
+                            className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4 sm:px-6"
+                        >
+                            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                                <span className="flex items-center gap-2 font-medium break-words">
+                                    <span
+                                        aria-hidden
+                                        className="size-1.5 shrink-0 rounded-full bg-listening"
+                                    />
+                                    {app.name}
+                                </span>
+                                <span className="text-xs text-muted-foreground tabular-nums">
+                                    Connected {app.connected_at}
+                                </span>
+                            </span>
+                            <Form
+                                {...destroyAiApp.form(app.id)}
+                                options={{ preserveScroll: true }}
+                            >
+                                {({ processing }) => (
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        disabled={processing}
+                                    >
+                                        Disconnect
+                                    </Button>
+                                )}
+                            </Form>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </SettingsSection>
+    );
+}
+
 export default function ConnectedAccounts({
     accounts,
     githubInstallations,
     hasMorningLetter,
+    mcpUrl,
+    aiApps,
 }: {
     accounts: ConnectedAccount[];
     githubInstallations: GitHubInstallation[];
     hasMorningLetter: boolean;
+    mcpUrl: string;
+    aiApps: AiApp[];
 }) {
     const { channels } = usePage().props;
     const github = channels.find((channel) => channel.platform === 'github');
@@ -283,6 +376,8 @@ export default function ConnectedAccounts({
                         ))}
                 </ul>
             </SettingsSection>
+
+            <AiApps mcpUrl={mcpUrl} apps={aiApps} />
         </>
     );
 }
