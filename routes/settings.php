@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Settings\AiAppController;
 use App\Http\Controllers\Settings\ConnectedAccountController;
 use App\Http\Controllers\Settings\DeliveryController;
 use App\Http\Controllers\Settings\DigestController;
@@ -31,7 +30,4 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('settings/connected-accounts', [ConnectedAccountController::class, 'index'])->name('connected-accounts.index');
     Route::delete('settings/connected-accounts/{connectedAccount}', [ConnectedAccountController::class, 'destroy'])->can('delete', 'connectedAccount')->name('connected-accounts.destroy');
-
-    Route::delete('settings/ai-apps/{client}', [AiAppController::class, 'destroy'])->name('ai-apps.destroy');
-
 });

@@ -49,18 +49,20 @@ abstract class AgentTool extends Tool
     }
 
     /**
-     * Get the tool's input schema: the agent's, without the thread arguments.
+     * Get the tool's input schema: the agent's, without the thread arguments, and with each nullable field only optional, since some MCP clients refuse a type list such as ["string", "null"] and the agent's tools treat a missing field as null.
      *
      * @return array<string, Type>
      */
     public function schema(JsonSchema $schema): array
     {
-        return Arr::except($this->agentTool(new User)->schema($schema), $this->threadArguments);
+        return array_map(
+            fn (Type $type) => $type->nullable(false),
+            Arr::except($this->agentTool(new User)->schema($schema), $this->threadArguments),
+        );
     }
 
     /**
-     * Run the agent's tool for the signed-in user, and return what it returns to the agent, with the time where the
-     * user is, since every time the tools take and return is in the user's timezone.
+     * Run the agent's tool for the signed-in user, and return what it returns to the agent, with the time where the user is, since every time the tools take and return is in the user's timezone.
      */
     public function handle(Request $request): Response|ResponseFactory
     {

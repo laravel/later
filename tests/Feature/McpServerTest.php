@@ -1,5 +1,6 @@
 <?php
 
+use App\Mcp\Resources\YourDayApp;
 use App\Mcp\Servers\LaterServer;
 use App\Mcp\Tools\AddTodo;
 use App\Mcp\Tools\ShowYourDay;
@@ -95,11 +96,49 @@ test('disconnecting an AI app revokes its tokens', function () {
 
     expect($user->aiApps())->toHaveCount(1);
 
-    $this->actingAs($user)
-        ->delete(route('ai-apps.destroy', $client->id))
-        ->assertRedirect(route('connected-accounts.index'));
+    $user->disconnectAiApps($client->id);
 
     expect($user->aiApps())->toBe([])
         ->and($token->fresh()->revoked)->toBeTrue()
         ->and($refreshToken->fresh()->revoked)->toBeTrue();
+});
+
+test('your day app loads Later\'s stylesheet from the app\'s origin and lets the frame load it', function () {
+    $this->withoutVite();
+
+    LaterServer::actingAs(User::factory()->create())->resource(YourDayApp::class)
+        ->assertOk()
+        ->assertSee(['<base href="'.url('/').'/">', 'x-data="day(', 'alpinejs@3']);
+
+    expect((new YourDayApp)->resolvedAppMeta()['csp'])->toMatchArray([
+        'resourceDomains' => [url('/'), 'https://cdn.jsdelivr.net'],
+        'baseUriDomains' => [url('/')],
+    ]);
+});
+
+test('OAuth discovery and registration are limited per IP address', function () {
+    foreach (range(1, 10) as $attempt) {
+        $this->getJson('/.well-known/oauth-protected-resource')->assertOk();
+    }
+
+    $this->getJson('/.well-known/oauth-protected-resource')->assertTooManyRequests();
+
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.7'])
+        ->getJson('/.well-known/oauth-protected-resource')
+        ->assertOk();
+});
+
+test('tool inputs give each field one type, since some MCP clients refuse a type list such as ["string", "null"]', function (string $tool) {
+    $properties = (array) (app($tool)->toArray()['inputSchema']['properties'] ?? []);
+
+    expect($properties)->each(fn ($property) => $property->type->toBeString());
+})->with([ShowYourDay::class, SnoozeTodo::class, AddTodo::class, UpdateTodo::class]);
+
+test('an AI app may still send null for an optional field', function () {
+    $user = User::factory()->create();
+
+    LaterServer::actingAs($user)->tool(AddTodo::class, ['title' => 'Call the bank', 'due_at' => null, 'notes' => null])
+        ->assertOk();
+
+    expect($user->todos()->sole())->title->toBe('Call the bank')->due_at->toBeNull();
 });

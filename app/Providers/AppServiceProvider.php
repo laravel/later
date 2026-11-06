@@ -5,8 +5,11 @@ namespace App\Providers;
 use App\Bots\Drivers\InstallationAwareGithubDriver;
 use App\Bots\Drivers\WorkspaceSlackDriver;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Inertia\Inertia;
 use Laravel\Converse\Facades\Converse;
@@ -19,7 +22,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        // AI apps sign in with the authorization code grant only, so Passport registers no device code routes.
         Passport::$deviceCodeGrantEnabled = false;
     }
 
@@ -34,6 +36,15 @@ class AppServiceProvider extends ServiceProvider
         Converse::extend('github', fn ($app, array $config) => new InstallationAwareGithubDriver($config));
 
         $this->configurePassport();
+        $this->configureRateLimiting();
+    }
+
+    /**
+     * Limit OAuth discovery and client registration per IP address, since anyone may call them and each registration adds an OAuth client.
+     */
+    protected function configureRateLimiting(): void
+    {
+        RateLimiter::for('mcp-oauth', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
     }
 
     /**

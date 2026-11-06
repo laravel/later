@@ -7,7 +7,6 @@ import { SettingsSection } from '@/components/settings-section';
 import { Button } from '@/components/ui/button';
 import { useClipboard } from '@/hooks/use-clipboard';
 import { cn } from '@/lib/utils';
-import { destroy as destroyAiApp } from '@/routes/ai-apps';
 import { destroy } from '@/routes/connected-accounts';
 
 type ConnectedAccount = {
@@ -179,16 +178,10 @@ function GitHubInstallations({
     );
 }
 
-type AiApp = {
-    id: string;
-    name: string;
-    connected_at: string;
-};
-
 /**
- * Later's MCP server: the URL to add to an AI app, then each AI app that signed in with it.
+ * Later's MCP server: the URL to add to an AI app.
  */
-function AiApps({ mcpUrl, apps }: { mcpUrl: string; apps: AiApp[] }) {
+function AiApps({ mcpUrl }: { mcpUrl: string }) {
     const [copied, copy] = useClipboard();
 
     return (
@@ -220,48 +213,6 @@ function AiApps({ mcpUrl, apps }: { mcpUrl: string; apps: AiApp[] }) {
                     </Button>
                 </div>
             </div>
-
-            {apps.length === 0 ? (
-                <p className="px-5 py-5 font-serif text-[17px] text-muted-foreground italic sm:px-6">
-                    No AI app is connected yet.
-                </p>
-            ) : (
-                <ul className="divide-y divide-border">
-                    {apps.map((app) => (
-                        <li
-                            key={app.id}
-                            className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4 sm:px-6"
-                        >
-                            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                                <span className="flex items-center gap-2 font-medium break-words">
-                                    <span
-                                        aria-hidden
-                                        className="size-1.5 shrink-0 rounded-full bg-listening"
-                                    />
-                                    {app.name}
-                                </span>
-                                <span className="text-xs text-muted-foreground tabular-nums">
-                                    Connected {app.connected_at}
-                                </span>
-                            </span>
-                            <Form
-                                {...destroyAiApp.form(app.id)}
-                                options={{ preserveScroll: true }}
-                            >
-                                {({ processing }) => (
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        disabled={processing}
-                                    >
-                                        Disconnect
-                                    </Button>
-                                )}
-                            </Form>
-                        </li>
-                    ))}
-                </ul>
-            )}
         </SettingsSection>
     );
 }
@@ -271,13 +222,11 @@ export default function ConnectedAccounts({
     githubInstallations,
     hasMorningLetter,
     mcpUrl,
-    aiApps,
 }: {
     accounts: ConnectedAccount[];
     githubInstallations: GitHubInstallation[];
     hasMorningLetter: boolean;
     mcpUrl: string;
-    aiApps: AiApp[];
 }) {
     const { channels } = usePage().props;
     const github = channels.find((channel) => channel.platform === 'github');
@@ -377,7 +326,7 @@ export default function ConnectedAccounts({
                 </ul>
             </SettingsSection>
 
-            <AiApps mcpUrl={mcpUrl} apps={aiApps} />
+            <AiApps mcpUrl={mcpUrl} />
         </>
     );
 }

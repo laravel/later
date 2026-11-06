@@ -14,20 +14,12 @@ type Props = {
     denyUrl: string;
 };
 
-/**
- * What an AI app can do once the person allows it.
- */
 const abilities = [
     'See your day and your to-dos',
     'Add to-dos',
     'Finish, rename, move and snooze to-dos',
 ];
 
-/**
- * The OAuth consent screen an AI app, such as Claude or ChatGPT, sends the person to before it uses Later's MCP server.
- *
- * Both answers are plain form posts, not Inertia visits, because Passport answers with a redirect back to the app.
- */
 export default function Authorize({
     platform,
     user,

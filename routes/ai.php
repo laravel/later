@@ -4,7 +4,7 @@ use App\Mcp\Servers\LaterServer;
 use Illuminate\Support\Facades\Route;
 use Laravel\Mcp\Facades\Mcp;
 
-Route::middleware('throttle:10,1')->group(function () {
+Route::middleware('throttle:mcp-oauth')->group(function () {
     Mcp::oauthRoutes();
 });
 
