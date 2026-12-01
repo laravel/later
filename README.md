@@ -32,7 +32,7 @@ To try it locally, run `php artisan passport:keys` once, then `php artisan mcp:i
 ## Build Your Own Agent
 
 - [laravel.com/ai](https://laravel.com/ai): Laravel's Agent Stack.
-- [Getting started](https://laravel.com/docs/ai-getting-started): add AI to an existing app, or start a new agent with Agent Kit.
+- [Getting started](https://laravel.com/php/docs/ai-getting-started): add AI to an existing app, or start a new agent with Agent Kit.
 
 ## Security Vulnerabilities
 

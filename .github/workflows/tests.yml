@@ -31,11 +31,6 @@ jobs:
         with:
           node-version: '26'
 
-      - name: Authenticate Pilot
-        run: composer config --global --auth bearer.pilot.laravel.cloud "$PILOT_TOKEN"
-        env:
-          PILOT_TOKEN: ${{ secrets.PILOT_TOKEN }}
-
       - name: Setup Application
         run: composer setup
 

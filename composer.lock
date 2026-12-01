@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "dcfadcc8ad215f4aa334dbeff5a27f2c",
+    "content-hash": "3ca08187e7380b28f6fe8d139985c62e",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -1817,11 +1817,17 @@
         },
         {
             "name": "laravel/converse",
-            "version": "dev-1.x",
+            "version": "v1.0.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/laravel/converse.git",
+                "reference": "08a753561e17331b34f3f4cc0b8b78d1d9e41591"
+            },
             "dist": {
                 "type": "zip",
-                "url": "https://pilot.laravel.cloud/dist/laravel/converse/e0cecdab4a35e448294d55812adaa5adbf13bb18.zip",
-                "reference": "e0cecdab4a35e448294d55812adaa5adbf13bb18"
+                "url": "https://api.github.com/repos/laravel/converse/zipball/08a753561e17331b34f3f4cc0b8b78d1d9e41591",
+                "reference": "08a753561e17331b34f3f4cc0b8b78d1d9e41591",
+                "shasum": ""
             },
             "require": {
                 "ext-fileinfo": "*",
@@ -1873,55 +1879,7 @@
                     "Laravel\\Converse\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "Workbench\\App\\": "workbench/app/",
-                    "Laravel\\Converse\\Tests\\": "tests/"
-                }
-            },
-            "scripts": {
-                "lint": [
-                    "rector process",
-                    "pint --parallel"
-                ],
-                "test": [
-                    "@test:lint",
-                    "@test:types",
-                    "@test:type-coverage",
-                    "@test:unit"
-                ],
-                "build": [
-                    "@php vendor/bin/testbench workbench:build --ansi"
-                ],
-                "clear": [
-                    "@php vendor/bin/testbench package:purge-skeleton --ansi"
-                ],
-                "serve": [
-                    "Composer\\Config::disableProcessTimeout",
-                    "@build",
-                    "@php vendor/bin/testbench serve --ansi"
-                ],
-                "prepare": [
-                    "@php vendor/bin/testbench package:discover --ansi"
-                ],
-                "test:lint": [
-                    "rector process --dry-run",
-                    "pint --test --parallel"
-                ],
-                "test:unit": [
-                    "pest --parallel --coverage --min=100.0"
-                ],
-                "test:types": [
-                    "phpstan analyse"
-                ],
-                "post-autoload-dump": [
-                    "@clear",
-                    "@prepare"
-                ],
-                "test:type-coverage": [
-                    "pest --type-coverage --min=100"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -1935,7 +1893,7 @@
                     "email": "enunomaduro@gmail.com"
                 },
                 {
-                    "name": "Pushpak Jadhav",
+                    "name": "Pushpak Chhajed",
                     "email": "pushpak@laravel.com"
                 }
             ],
@@ -1954,7 +1912,8 @@
                 "issues": "https://github.com/laravel/converse/issues",
                 "source": "https://github.com/laravel/converse"
             },
-            "time": "2026-11-30T11:25:30+00:00"
+            "time": "2026-12-01T15:11:57+00:00",
+            "published-time": "2026-12-01T15:23:30+00:00"
         },
         {
             "name": "laravel/framework",
@@ -12882,9 +12841,7 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "laravel/converse": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

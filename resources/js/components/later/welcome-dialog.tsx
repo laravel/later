@@ -40,7 +40,7 @@ const pieces: { name: string; detail: ReactNode }[] = [
         detail: (
             <>
                 Laravel's{' '}
-                <PackageLink href="https://laravel.com/docs/starter-kits">
+                <PackageLink href="https://laravel.com/php/docs/starter-kits">
                     React starter kit
                 </PackageLink>
                 , with Inertia: the pages you see, built with Laravel and React.
@@ -52,7 +52,7 @@ const pieces: { name: string; detail: ReactNode }[] = [
         detail: (
             <>
                 Built with the{' '}
-                <PackageLink href="https://laravel.com/docs/ai-sdk">
+                <PackageLink href="https://laravel.com/php/docs/ai-sdk">
                     AI SDK
                 </PackageLink>
                 : the agent you talk to, its tools, its memory, voice notes and
@@ -64,7 +64,7 @@ const pieces: { name: string; detail: ReactNode }[] = [
         name: 'The channels',
         detail: (
             <>
-                <PackageLink href="https://laravel.com/docs/converse">
+                <PackageLink href="https://laravel.com/php/docs/converse">
                     Converse
                 </PackageLink>{' '}
                 brings that agent to this page, and to Slack, Telegram and
