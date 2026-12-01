@@ -20,7 +20,7 @@ class ConnectAccountController extends Controller
 
         return Inertia::render('auth/connect-account', [
             'platform' => $platform->label(),
-            'name' => $request->query('name'),
+            'handle' => $request->query('handle', $platformUserId),
             'action' => $request->fullUrl(),
         ]);
     }
