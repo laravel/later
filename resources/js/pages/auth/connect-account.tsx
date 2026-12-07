@@ -4,11 +4,11 @@ import { Spinner } from '@/components/ui/spinner';
 
 type Props = {
     platform: string;
-    name: string | null;
+    handle: string;
     action: string;
 };
 
-export default function ConnectAccount({ platform, name, action }: Props) {
+export default function ConnectAccount({ platform, handle, action }: Props) {
     return (
         <>
             <Head title={`Connect ${platform}`} />
@@ -16,18 +16,22 @@ export default function ConnectAccount({ platform, name, action }: Props) {
             <Form action={action} method="post" className="flex flex-col gap-4">
                 {({ processing }) => (
                     <>
-                        {name && (
-                            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                                <span
-                                    aria-hidden
-                                    className="size-1.5 rounded-full bg-listening"
-                                />
-                                {platform} account:{' '}
-                                <span className="font-medium text-foreground">
-                                    {name}
-                                </span>
-                            </p>
-                        )}
+                        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                            <span
+                                aria-hidden
+                                className="size-1.5 rounded-full bg-listening"
+                            />
+                            {platform} account:{' '}
+                            <span className="font-medium text-foreground">
+                                {handle}
+                            </span>
+                        </p>
+
+                        <p className="text-sm text-muted-foreground">
+                            Only continue if you asked Later for this link
+                            yourself. Whoever owns this {platform} account will
+                            be able to read and change your to-dos.
+                        </p>
 
                         <Button
                             type="submit"
