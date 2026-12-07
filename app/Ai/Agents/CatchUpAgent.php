@@ -14,7 +14,7 @@ use Laravel\Ai\Enums\Lab;
 use Laravel\Ai\Promptable;
 use Stringable;
 
-#[Provider([Lab::OpenAI, Lab::Anthropic])]
+#[Provider([Lab::LaravelCloud->value => 'openai/gpt-6-astra', Lab::OpenAI->value => 'gpt-6-astra'])]
 #[UseCheapestModel]
 class CatchUpAgent implements Agent, CanActAsTool, HasTools
 {

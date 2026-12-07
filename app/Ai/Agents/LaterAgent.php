@@ -29,7 +29,7 @@ use Laravel\Mcp\Exceptions\JsonRpcException;
 use Laravel\Mcp\Facades\Mcp;
 use Stringable;
 
-#[Provider([Lab::OpenAI->value => 'gpt-6-astra', Lab::Anthropic->value => 'claude-sonnet-5-5'])]
+#[Provider([Lab::LaravelCloud->value => 'openai/gpt-6-astra', Lab::OpenAI->value => 'gpt-6-astra'])]
 class LaterAgent implements Agent, Conversational, HasTools
 {
     use Promptable, RemembersConversations;
