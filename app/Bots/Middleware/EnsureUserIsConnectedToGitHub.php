@@ -76,6 +76,7 @@ class EnsureUserIsConnectedToGitHub
             'platform' => $platform,
             'platformUserId' => $event->user()->id(),
             'name' => $event->user()->name() ?? $event->user()->username(),
+            'handle' => $event->user()->username() ?? $event->user()->id(),
         ]);
 
         $card = Card::make('You do not have a Later account yet')
